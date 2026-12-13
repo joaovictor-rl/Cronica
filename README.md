@@ -55,25 +55,17 @@ backend/
 
 ## Como funciona
 
-### Do LaTeX para o editor e de volta
+- **O LaTeX vira blocos e volta sem estragos.** O `.tex` é dividido em blocos que o editor mostra (seções, parágrafos, figuras, tabelas). Ao salvar, só os blocos editados são reescritos; os outros voltam exatamente como estavam, o que os testes conferem byte a byte.
+- **Versões como no Git.** Cada arquivo é guardado uma única vez, pelo SHA-256 do conteúdo, e cada versão aponta para a lista de arquivos dela. Editar um parágrafo não duplica figuras nem referências.
+- **Ninguém perde o que escreveu.** Cada salvamento diz em qual versão se baseou: se outra pessoa salvou antes, a resposta é `409`. No PostgreSQL, a linha do artigo fica travada durante o salvamento (`SELECT ... FOR UPDATE`).
+- **Comparação que entende texto.** O `.tex` é comparado por frase e por palavra, com cada comando LaTeX contado como uma unidade; o `.bib`, por referência e campo.
 
-O `.tex` principal é transformado em blocos que o editor sabe mostrar: título, autores, resumo, seções, parágrafos, listas, figuras e tabelas. Comandos como `\cite`, `\ref` e fórmulas ficam preservados como etiquetas dentro do texto.
-
-O cuidado principal é **não estragar o arquivo de quem escreveu**. Cada bloco guarda o trecho original. Ao salvar, um bloco que não foi editado é escrito exatamente como estava, e só os alterados são gerados de novo. Os testes garantem que abrir e salvar sem editar devolve o arquivo byte a byte. O arquivo de referências segue a mesma regra.
-
-### Versões
-
-Cada arquivo é guardado uma única vez, identificado pelo SHA-256 do conteúdo. Uma versão aponta para uma lista de arquivos (a "árvore"). Ao editar um parágrafo, só o `main.tex` muda; figuras e referências são reaproveitadas.
-
-Cada salvamento diz em qual versão se baseou. Se outra pessoa salvou antes, a resposta é `409` e nada é perdido. No PostgreSQL, a linha do artigo é travada durante o salvamento (`SELECT ... FOR UPDATE`), e um teste com dois salvamentos ao mesmo tempo garante que só um vence.
-
-### Comparação que entende texto
-
-O `.tex` é comparado por frase e, dentro da frase, por palavra, com cada comando LaTeX contado como uma unidade. Comentários e quebras de linha não contam como mudança. O `.bib` é comparado por referência e campo.
-
-### Modelo de dados
+<details>
+<summary><b>Ver o modelo de dados</b></summary>
 
 ![Modelo de dados do Crônica](docs/banco.png)
+
+</details>
 
 ## Segurança
 
