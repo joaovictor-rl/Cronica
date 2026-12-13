@@ -1,8 +1,8 @@
-# Crônica
+![Crônica: seus artigos, versão por versão. Escreva no navegador, salve cada versão e veja frase a frase o que mudou.](docs/banner.png)
 
-[![testes](https://github.com/joaovictor-rl/Cronica/actions/workflows/tests.yml/badge.svg)](https://github.com/joaovictor-rl/Cronica/actions/workflows/tests.yml)
+<p align="center"><a href="https://github.com/joaovictor-rl/Cronica/actions/workflows/tests.yml"><img src="https://github.com/joaovictor-rl/Cronica/actions/workflows/tests.yml/badge.svg" alt="testes"></a></p>
 
-Escreva o artigo no navegador, guarde cada versão e veja **frase a frase** o que mudou entre uma e outra. Pensado para pesquisadores que não programam: não precisa saber LaTeX nem Git. Quem usa o Overleaf pode importar o projeto e levá-lo de volta quando quiser.
+Pensado para pesquisadores que não programam. Quem usa o Overleaf pode importar o projeto e levá-lo de volta quando quiser.
 
 **Site:** https://cronica.onrender.com (clique em "Entrar na demonstração" para testar sem criar conta)
 
