@@ -11,7 +11,7 @@ export async function renderOrgs() {
     <section class="box">
       <header class="box-head big">
         <h1>Organizações <span class="count">(${orgs.length})</span></h1>
-        <button class="button" id="toggle-new">+ Nova organização</button>
+        <button class="button" id="toggle-new" ${orgs.length ? "" : "hidden"}>+ Nova organização</button>
       </header>
       <div class="box-body">
         ${notice("Para que serve", "Uma organização reúne um grupo de pesquisa, um laboratório ou uma turma. Todo mundo que entra nela lê e edita os artigos da organização, sem precisar convidar pessoa por pessoa em cada artigo.")}
@@ -19,7 +19,10 @@ export async function renderOrgs() {
           <label>Nome<input name="name" required maxlength="120" placeholder="Ex.: Laboratório de IHC — UFPA"></label>
           <label>Descrição<textarea name="description" rows="3" maxlength="2000" placeholder="Quem participa, o que o grupo pesquisa."></textarea></label>
           <p class="error" id="org-error" hidden></p>
-          <div><button class="button primary" type="submit">Criar organização</button></div>
+          <div class="form-buttons">
+            ${orgs.length ? `<button class="button" type="button" id="cancel-new">Cancelar</button>` : ""}
+            <button class="button primary" type="submit">Criar organização</button>
+          </div>
         </form>
         ${orgs.length ? `<ul class="org-list">${orgs.map((o) => `
           <li><a href="#/organizacao/${o.id}">${orgThumb(o)}
@@ -30,11 +33,22 @@ export async function renderOrgs() {
       </div>
     </section>
   `);
+  // Sem organizações, o formulário já aparece aberto e o botão some, para não mostrar os dois juntos.
   const form = document.getElementById("new-org");
-  document.getElementById("toggle-new").onclick = () => {
+  const toggle = document.getElementById("toggle-new");
+  toggle.onclick = () => {
     form.hidden = false;
+    toggle.hidden = true;
     form.querySelector("input").focus();
   };
+  const cancel = document.getElementById("cancel-new");
+  if (cancel) {
+    cancel.onclick = () => {
+      form.reset();
+      form.hidden = true;
+      toggle.hidden = false;
+    };
+  }
   form.onsubmit = async (event) => {
     event.preventDefault();
     const done = busy(form.querySelector("[type=submit]"), "Criando…");
