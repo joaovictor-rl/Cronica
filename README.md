@@ -13,7 +13,7 @@ Pensado para pesquisadores que não programam. Quem usa o Overleaf pode importar
 - **Começar de um modelo:** Artigo SBC, Artigo ABNT, IEEE, Resumo expandido ou Em branco. Cada seção já vem com um texto explicando o que escrever nela.
 - **Escrever no site**, num editor visual em folhas A4 com a cara do formato (margens, fonte, títulos), ou direto no código LaTeX.
 - **Pôr figuras e referências.** As referências podem ser preenchidas num formulário, coladas do Google Acadêmico (BibTeX) ou buscadas pelo DOI. O botão "Citar" põe a citação no estilo do formato: `[Silva 2020]` na SBC, `(SILVA, 2020)` na ABNT, `[1]` no IEEE.
-- **Salvar versões** com uma frase dizendo o que mudou, e **ver o que mudou** palavra por palavra.
+- **Salvar versões** com uma frase dizendo o que mudou, e **ver o que mudou** palavra por palavra. Quem criou o artigo pode apagá-lo com todas as versões.
 - **Ler e baixar o PDF** de qualquer versão. O PDF segue as regras do formato: no modelo ABNT, margens, fonte, espaçamento, títulos, legendas, fonte das figuras e referências seguem as NBR 14724, 6022 e 6023; o IEEE sai em duas colunas.
 - **Escrever em grupo.** Cada pessoa tem um código pessoal (como `K7QM-4XPA`) para receber convites de coautoria. **Organizações** reúnem um grupo de pesquisa: quem entra lê e edita os artigos dela.
 - **Ter um perfil** com foto, frase, interesses, links (Lattes, ORCID, site) e a cor e o desenho do fundo.
@@ -77,4 +77,4 @@ backend/
 
 ## Testes
 
-São 114 testes: leitura e escrita do LaTeX, comparação, modelos, formatação ABNT/SBC/IEEE, referências, API, permissões, convites, privacidade, demonstração e concorrência. Rodam no GitHub Actions, no PostgreSQL, a cada envio.
+São 115 testes: leitura e escrita do LaTeX, comparação, modelos, formatação ABNT/SBC/IEEE, referências, API, permissões, convites, privacidade, demonstração e concorrência. Rodam no GitHub Actions, no PostgreSQL, a cada envio.

@@ -1,6 +1,6 @@
-"""Artigos: criar (de um modelo ou do Overleaf), listar, organização e coautores."""
+"""Artigos: criar (de um modelo ou do Overleaf), listar, apagar, organização e coautores."""
 from fastapi import APIRouter, File, HTTPException, UploadFile, status
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
 
 from app import access, invites, versioning
 from app.access import get_article
@@ -90,6 +90,23 @@ def update_article(article_id: int, data: ArticleUpdate, db: DB, user: CurrentUs
         db.commit()
     return article_out(db, article, "dono")
 
+
+
+@router.delete("/{article_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_article(article_id: int, db: DB, user: CurrentUser):
+    """Apaga o artigo com todas as versões. Só quem criou pode apagar; coautores e convites saem junto.
+
+    Os arquivos guardados pelo hash ficam até o servidor subir de novo, quando a limpeza apaga o que
+    nenhuma versão usa mais (outros artigos podem ter arquivos iguais).
+    """
+    article = get_article(db, article_id, user, owner_only=True)
+    db.execute(select(Article.id).where(Article.id == article.id).with_for_update())  # espera um salvamento em andamento
+    db.execute(delete(Invite).where(Invite.kind == "artigo", Invite.target_id == article.id))
+    db.execute(delete(ArticleMember).where(ArticleMember.article_id == article.id))
+    db.execute(update(Version).where(Version.article_id == article.id).values(parent_hash=None))
+    db.execute(delete(Version).where(Version.article_id == article.id))
+    db.delete(article)
+    db.commit()
 
 # ---------- coautores ----------
 

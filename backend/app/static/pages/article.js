@@ -5,6 +5,16 @@ import { box, busy, count, formatDate, go, infoGrid, layout, me, notice, pdfPage
 import { bindInvite, inviteForm, orgOptions, peopleGrid } from "../widgets.js";
 
 // ---------- página do artigo ----------
+function bindDelete(article) {
+  const button = document.getElementById("delete-article");
+  if (!button) return;
+  button.onclick = async () => {
+    if (!confirm(`Apagar "${article.title}" e todas as versões? Coautores também deixam de ver o artigo. Não dá para desfazer.`)) return;
+    await send(`/articles/${article.id}`, "DELETE");
+    go("#/");
+  };
+}
+
 export async function renderArticle(articleId, selected, tab) {
   const [article, versions, people] = await Promise.all([
     api(`/articles/${articleId}`), api(`/articles/${articleId}/versions`), api(`/articles/${articleId}/members`),
@@ -12,7 +22,9 @@ export async function renderArticle(articleId, selected, tab) {
   const isOwner = article.role === "dono";
   const orgs = isOwner ? await api("/orgs") : [];
   if (!versions.length) {
-    layout(profileCard("artigos"), box(esc(article.title), `<p class="muted">Este artigo ainda não tem versões.</p>`));
+    layout(profileCard("artigos"), box(esc(article.title), `<p class="muted">Este artigo ainda não tem versões.</p>
+      ${isOwner ? `<button class="button" id="delete-article">Apagar artigo</button>` : ""}`));
+    bindDelete(article);
     return;
   }
   const current = versions.find((v) => v.hash === selected) || versions[0];
@@ -37,6 +49,7 @@ export async function renderArticle(articleId, selected, tab) {
       ${isLatest ? `<a href="#/artigo/${articleId}/editar">Editar artigo</a>` : ""}
       <button class="link-button" id="side-pdf">Baixar PDF</button>
       ${article.role === "coautor" ? `<button class="link-button" id="leave-article">Sair deste artigo</button>` : ""}
+      ${isOwner ? `<button class="link-button danger-link" id="delete-article">Apagar artigo</button>` : ""}
       <a href="#/">Voltar para os artigos</a>
     </nav>
     ${box(`Pessoas <span class="count">(${people.members.length})</span>`, `
@@ -115,6 +128,7 @@ export async function renderArticle(articleId, selected, tab) {
       go("#/");
     };
   }
+  bindDelete(article);
   const orgSave = document.getElementById("org-save");
   if (orgSave) {
     orgSave.onclick = async () => {

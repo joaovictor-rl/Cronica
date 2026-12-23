@@ -191,3 +191,18 @@ def test_profile_visible_only_to_people_you_work_with(client):
     assert profile["shared_articles"] == [{"id": aid, "title": "Juntos"}]
     assert "email" not in profile and "code" not in profile
     assert client.get(f"/users/{bia_id}", headers=caio).status_code == 404
+
+
+def test_only_owner_deletes_article(client):
+    ana, bia = signup(client), signup(client, "bia@exemplo.com")
+    aid = client.post("/articles", json={"title": "Rascunho", "template": "em-branco"}, headers=ana).json()["id"]
+    client.post(f"/articles/{aid}/invites", json={"code": me(client, bia)["code"]}, headers=ana)
+    accept_all(client, bia)
+    head = client.get(f"/articles/{aid}", headers=ana).json()["head"]
+    client.post(f"/articles/{aid}/edits", headers=bia, json={"base_version": head, "message": "Revisão", "source": TEX})
+
+    assert client.delete(f"/articles/{aid}", headers=bia).status_code == 403
+    assert client.delete(f"/articles/{aid}", headers=ana).status_code == 204
+    assert client.get(f"/articles/{aid}", headers=ana).status_code == 404
+    assert client.get("/articles", headers=bia).json() == []
+    assert client.delete(f"/articles/{aid}", headers=ana).status_code == 404
