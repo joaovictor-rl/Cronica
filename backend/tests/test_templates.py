@@ -21,6 +21,22 @@ def test_template_is_a_clean_latex_project(template):
         assert f"{bib}.bib" in files
 
 
+def test_institution_and_city_come_from_profile(client):
+    filled = {t.id: t.build("T", "Ana", "UFPA & UFRA", "Belém -- PA")["main.tex"].decode() for t in TEMPLATES}
+    assert "Ana \\\\ UFPA \\& UFRA" in filled["abnt"]
+    assert "\\address{UFPA \\& UFRA -- Belém -- PA -- Brasil" in filled["sbc"]
+    assert "UFPA \\& UFRA \\\\ Belém -- PA, Brazil" in filled["ieee"]
+    empty = TEMPLATES[1].build("T", "Ana")["main.tex"].decode()
+    assert "Nome da instituição" in empty  # sem perfil preenchido, fica o lembrete
+
+    ana = signup(client)
+    client.patch("/auth/me", json={"institution": "UFPA", "city": "Belém"}, headers=ana)
+    aid = client.post("/articles", json={"title": "T", "template": "abnt"}, headers=ana).json()["id"]
+    head = client.get(f"/articles/{aid}", headers=ana).json()["head"]
+    source = client.get(f"/articles/{aid}/versions/{head}/files/main.tex", headers=ana).text
+    assert "\\\\ UFPA}" in source
+
+
 def test_list_templates_with_sections(client):
     found = {t["id"]: t for t in client.get("/templates").json()}
     assert list(found) == [t.id for t in TEMPLATES]

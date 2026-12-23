@@ -147,7 +147,7 @@ def seed_group(db, user: User, colleague: User, article: Article) -> None:
     article.org_id = group.id
 
     script = versioning.create_article(db, "Roteiro de testes do simulador", colleague)
-    versioning.commit(db, script, TEMPLATES["abnt"].build(script.title, colleague.name), "Artigo criado a partir do modelo Artigo ABNT",
+    versioning.commit(db, script, TEMPLATES["abnt"].build(script.title, colleague.name, colleague.institution, colleague.city), "Artigo criado a partir do modelo Artigo ABNT",
                       None, colleague, created_at=now() - timedelta(days=2))
     db.add(Invite(kind="artigo", target_id=script.id, from_id=colleague.id, to_id=user.id,
                   created_at=now() - timedelta(hours=5)))

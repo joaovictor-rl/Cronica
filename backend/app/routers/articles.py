@@ -49,7 +49,7 @@ def create_article(data: ArticleCreate, db: DB, user: CurrentUser):
     db.commit()
     if data.template:
         chosen = TEMPLATES[data.template]
-        save_version(db, article, chosen.build(data.title, user.name), f"Artigo criado a partir do modelo {chosen.name}", None, user)
+        save_version(db, article, chosen.build(data.title, user.name, user.institution, user.city), f"Artigo criado a partir do modelo {chosen.name}", None, user)
     return article_out(db, article, "dono")
 
 

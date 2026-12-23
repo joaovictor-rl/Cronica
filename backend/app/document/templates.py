@@ -1,7 +1,8 @@
 """Modelos para começar um artigo novo.
 
 Cada modelo é uma pasta em template_files/ com um projeto LaTeX completo, que também compila no Overleaf.
-No main.tex, $titulo e $autor são trocados pelo título do artigo e pelo nome de quem o criou.
+No main.tex, $titulo e $autor são trocados pelo título do artigo e pelo nome de quem o criou; a instituição
+e a cidade vêm do perfil da pessoa e, se ela ainda não preencheu, ficam como um lembrete para preencher.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,9 +21,14 @@ class Template:
     use_for: str
     language: str
 
-    def build(self, title: str, author: str) -> dict[str, bytes]:
+    def build(self, title: str, author: str, institution: str = "", city: str = "") -> dict[str, bytes]:
         files = {p.name: p.read_bytes() for p in sorted((FILES_DIR / self.id).iterdir()) if p.is_file()}
-        main = Fill(files["main.tex"].decode("utf-8")).substitute(titulo=escape(title), autor=escape(author))
+        institution, city = escape(institution.strip()), escape(city.strip())
+        main = Fill(files["main.tex"].decode("utf-8")).substitute(
+            titulo=escape(title), autor=escape(author),
+            instituicao=institution or "Nome da instituição", cidade=city or "Cidade -- Estado",
+            institution=institution or "Institution name", city=f"{city}, Brazil" if city else "City, Country",
+        )
         files["main.tex"] = main.encode("utf-8")
         return files
 
